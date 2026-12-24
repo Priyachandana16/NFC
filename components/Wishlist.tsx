@@ -91,12 +91,15 @@ export default function Wishlist() {
       return;
     }
     setStatus("sending");
-    const trap = (form.current?.elements.namedItem("company") as HTMLInputElement | null)?.value ?? "";
+    // Clear the trap after reading it, so a real person's second try always goes through.
+    const box = form.current?.elements.namedItem("extra_tick") as HTMLInputElement | null;
+    const trap = box?.checked ?? false;
+    if (box) box.checked = false;
     try {
       const res = await fetch("/api/wishlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, company: trap }),
+        body: JSON.stringify({ ...values, trap }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -107,7 +110,8 @@ export default function Wishlist() {
         setErrors(data.errors);
         focusFirstError(data.errors);
       }
-      setMessage(data.error || "Something went wrong. Please try again.");
+      // Already on the list (409): the line under the email says it all.
+      if (res.status !== 409) setMessage(data.error || "Something went wrong. Please try again.");
     } catch {
       setMessage("Could not send. Please check your connection and try again.");
     }
@@ -213,10 +217,10 @@ export default function Wishlist() {
               </fieldset>
             )}
 
-            {/* Trap for bots. Hidden from people and screen readers. */}
+            {/* Trap for bots. Hidden from people and screen readers. A tick box, because browsers autofill text boxes. */}
             <div className="trap" aria-hidden="true">
               <label>
-                Company <input name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+                Leave this unticked <input type="checkbox" name="extra_tick" tabIndex={-1} autoComplete="off" />
               </label>
             </div>
 

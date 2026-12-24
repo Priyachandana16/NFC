@@ -56,9 +56,10 @@ export async function POST(request: Request) {
     return json({ error: "Please try again." }, 400);
   }
 
-  // Hidden trap field: people never see it, bots fill it. Pretend it worked.
-  if (typeof body.company === "string" && body.company.trim() !== "") {
-    return json({ ok: true });
+  // Hidden trap: people never see it, bots tick it. Never pretend it worked: a real person must not be lost silently.
+  if (body.trap === true) {
+    console.warn("Wishlist: trap was ticked.");
+    return json({ error: "Please press the button once more." }, 400);
   }
 
   const { ok, errors, data } = validate({
@@ -81,8 +82,13 @@ export async function POST(request: Request) {
   });
   const { error } = await supabase.from("wishlist").insert(data);
 
-  // 23505 = this email is already on the list. Same thank-you, so nobody can check who signed up.
-  if (error && error.code !== "23505") {
+  // 23505 = this email is already on the list. Say so clearly (the owner's choice).
+  if (error?.code === "23505") {
+    return json({
+      errors: { email: "This email is already on the list. We'll notify you once we launch." },
+    }, 409);
+  }
+  if (error) {
     console.error("Wishlist insert failed:", error.code, error.message);
     return json({ error: "Something went wrong on our side. Please try again." }, 500);
   }

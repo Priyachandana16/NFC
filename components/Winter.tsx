@@ -1,7 +1,7 @@
 // Small winter touches. Turn all of them off with `winter: false` in lib/site.ts.
 import { site } from "@/lib/site";
 
-/** Snow resting on top of whatever it wraps (a button). */
+/** Slowly melting snow on top of whatever it wraps (a button). */
 export function Snowy({ children }: { children: React.ReactNode }) {
   if (!site.winter) return children;
   return (
@@ -13,6 +13,9 @@ export function Snowy({ children }: { children: React.ReactNode }) {
           fill="#fff" stroke="#bfd4f2" strokeWidth="1" vectorEffect="non-scaling-stroke"
         />
       </svg>
+      <i className="drip d1" aria-hidden="true" />
+      <i className="drip d2" aria-hidden="true" />
+      <i className="drip d3" aria-hidden="true" />
     </span>
   );
 }
@@ -32,30 +35,9 @@ export function Bow() {
   );
 }
 
-/** A small snowman looking over the edge of a section. */
+/** A small real-looking snowman, standing on the edge of a section. */
 export function Snowman() {
   if (!site.winter) return null;
-  return (
-    <svg className="snowman" viewBox="0 0 120 130" aria-hidden="true">
-      <defs>
-        <radialGradient id="snowball" cx=".38" cy=".3" r=".85">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset=".6" stopColor="#f3f8ff" />
-          <stop offset="1" stopColor="#c3d7f3" />
-        </radialGradient>
-      </defs>
-      <path d="M26 104 L6 84 M13 91 L4 93 M94 104 L114 82 M107 90 L117 92" stroke="#6b4a35" strokeWidth="3.500" strokeLinecap="round" fill="none" />
-      <circle cx="60" cy="118" r="38" fill="url(#snowball)" />
-      <circle cx="60" cy="54" r="30" fill="url(#snowball)" />
-      <path d="M32 34 C32 12 88 12 88 34 Z" fill="#1262e8" />
-      <rect x="28" y="29" width="64" height="12" rx="6" fill="#fff" stroke="#c3d7f3" />
-      <circle cx="60" cy="13" r="8" fill="#fff" stroke="#c3d7f3" />
-      <circle cx="49" cy="53" r="3.200" fill="#071b4d" />
-      <circle cx="71" cy="53" r="3.200" fill="#071b4d" />
-      <path d="M59 58 L80 63.500 L59 66 Z" fill="#f08a3c" />
-      <path d="M48 68 C53 74 65 75 71 70" stroke="#071b4d" strokeWidth="2.400" strokeLinecap="round" fill="none" />
-      <path d="M31 78 C45 88 75 88 89 78 L91 87 C76 97 44 97 29 87 Z" fill="#de2340" />
-      <path d="M76 88 L86 114 L74 117 L68 91 Z" fill="#c9162f" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- small decoration, already sized
+  return <img className="snowman" src="/brand/snowman.webp" alt="" width={360} height={396} loading="lazy" />;
 }

@@ -5,6 +5,8 @@ export const site = {
   description: "One tap shares everything. Launching 1 January 2027. Join the wishlist.",
   // Set NEXT_PUBLIC_SITE_URL in hosting once the domain is decided.
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  // Snow on two buttons, a bow on the logo and a small snowman. Set to false when winter is over.
+  winter: true as boolean,
   instagram: { handle: "@nfcco.in", url: "https://www.instagram.com/nfcco.in" },
   // Waiting for the owner. Leave empty and the footer simply hides it.
   // Example: { label: "hello@nfcco.in", href: "mailto:hello@nfcco.in" }

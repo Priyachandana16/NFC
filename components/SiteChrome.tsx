@@ -1,7 +1,9 @@
 import { site } from "@/lib/site";
+import BarReveal from "./BarReveal";
 import Icon from "./Icon";
 import JoinButton from "./JoinButton";
 import Logo from "./Logo";
+import { Bow, Snowy } from "./Winter";
 
 // Plain <a> links on purpose: the 3D opening starts once per page load (see START-HERE).
 // "/#how" style links work from the privacy page too, and only scroll when already on the home page.
@@ -9,15 +11,19 @@ import Logo from "./Logo";
 export function Header() {
   return (
     <header className="topbar">
+      <BarReveal />
       <a href="/" className="topbar-logo" aria-label="NFC Co. home">
-        <Logo height={24} />
+        <Logo height={40} />
+        <Bow />
       </a>
       <div className="topbar-right">
         <nav className="topbar-links" aria-label="Main">
           <a href="/#how">How it works</a>
           <a href="/#faq">FAQ</a>
         </nav>
-        <JoinButton variant="navy" className="btn-small" />
+        <Snowy>
+          <JoinButton variant="navy" className="btn-small" />
+        </Snowy>
       </div>
     </header>
   );
@@ -29,7 +35,7 @@ export function Footer() {
       <div className="footer-grid">
         <div className="footer-brand">
           <a href="/" aria-label="NFC Co. home" className="footer-logo">
-            <Logo height={22} />
+            <Logo height={38} />
           </a>
           <p>NFC cards and stickers, made simple.</p>
         </div>

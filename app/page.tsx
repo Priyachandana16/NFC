@@ -5,6 +5,7 @@ import Icon, { type IconName } from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import TapDemo from "@/components/TapDemo";
 import Tilt from "@/components/Tilt";
+import { Snowman, Snowy } from "@/components/Winter";
 import { introVersion } from "@/lib/intro-version";
 import { site, type Product } from "@/lib/site";
 import card from "@/public/products/nfc-card.webp";
@@ -165,8 +166,11 @@ export default function Home() {
         <div className="wrap" data-reveal>
           <h2 id="last-title" className="h2 last-title">One tap. Everything shared.</h2>
           <p className="last-line">Launching 1 January 2027.</p>
-          <JoinButton />
+          <Snowy>
+            <JoinButton />
+          </Snowy>
         </div>
+        <Snowman />
       </section>
       <Reveal />
     </main>

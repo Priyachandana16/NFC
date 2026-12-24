@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- a tiny SVG, next/image adds nothing here */
-export default function Logo({ height = 26 }: { height?: number }) {
-  // logo-horizontal-blue.svg has a 3568 x 915 viewBox
-  const width = Math.round((height * 3568) / 915);
-  return <img src="/brand/logo-horizontal-blue.svg" alt="NFC Co." width={width} height={height} />;
+/* eslint-disable @next/next/no-img-element -- one small picture, next/image adds nothing here */
+export default function Logo({ height = 40 }: { height?: number }) {
+  // logo-clay.webp is 530 x 168
+  const width = Math.round((height * 530) / 168);
+  return <img src="/brand/logo-clay.webp" alt="NFC Co." width={width} height={height} />;
 }

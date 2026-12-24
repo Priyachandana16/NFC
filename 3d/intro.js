@@ -219,7 +219,7 @@ export function create(el, opt = {}) {
   add(openBox(BW, BD, BH, .07, .05), paper, box);
   const lidMesh = add(openBox(BW + .07, BD + .07, LH, .075, .045), paper, lid); lidMesh.rotation.x = Math.PI; lidMesh.position.y = LH;
   const mark = new Mesh(new PlaneGeometry(.6, .6), new MeshStandardMaterial({ emissive: '#ffffff', emissiveIntensity: .22, map: T(decal(512, 512, g => logo(g, 256, 256, 470, '#fff', 'rgba(40,80,160,.16)'))), transparent: true, roughness: .45, polygonOffset: true, polygonOffsetFactor: -2 }));
-  mark.position.set(0, .5, BD / 2 + .002); mark.receiveShadow = true; box.add(mark);
+  mark.position.set(0, .54, BD / 2 + .002); mark.receiveShadow = true; box.add(mark);
 
   // light inside the box
   const glow = new PointLight(new Color(0, 1, .5), 0, 1.8, 1.2); glow.position.set(0, .75, 0); box.add(glow);
@@ -229,9 +229,21 @@ export function create(el, opt = {}) {
   const lidGlow = new MeshBasicMaterial({ map: T(radial([[0, 'rgba(120,200,255,.95)'], [.55, 'rgba(40,130,250,.6)'], [1, 'rgba(0,70,220,0)']])), transparent: true, depthWrite: false, opacity: 0, toneMapped: false });
   const lidG = new Mesh(new PlaneGeometry(BW * 1.1, BD * 1.1), lidGlow); lidG.rotation.x = Math.PI / 2; lidG.position.y = LH - .05; lid.add(lidG);
 
-  // a short message on the inside back wall, lit up once the box is empty
-  const msg = new MeshBasicMaterial({ map: T(decal(1536, 512, g => art.msg.forEach(([d, w], i) => name(g, 768, 210 + i * 200, w * .155, '#ffffff', d, w)))), transparent: true, depthWrite: false, opacity: 0, toneMapped: false });
-  const msgM = new Mesh(new PlaneGeometry(2.04, .68), msg); msgM.position.set(0, .98, -BD / 2 + .056); box.add(msgM);
+  // a short message that rises from deep inside the box, one line after the other, once the box is empty
+  const msg = art.msg.map(([d, w], i) => {
+    const m = new Mesh(new PlaneGeometry(2.04, .34), new MeshBasicMaterial({ map: T(decal(1536, 256, g => name(g, 768, 170, w * .155, '#ffffff', d, w))), transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+    m.userData.y = 1.1 - i * .265; m.renderOrder = 2; box.add(m); return m;
+  });
+
+  // a quiet winter line on the front, with a slow gleam passing over it
+  const winter = new ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { m: { value: T(decal(1024, 128, g => name(g, 512, 84, 940, '#fff', ...art.winter))) }, on: { value: 0 }, p: { value: -1 } },
+    vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D m; uniform float on; uniform float p; varying vec2 u;
+      void main(){ float a=texture2D(m,u,-.6).a, d=(u.x+u.y*.12-p)/.13; gl_FragColor=vec4(mix(vec3(.62,.76,1.),vec3(1.),exp(-d*d)),a*on*(.62+.38*exp(-d*d)));
+      #include <colorspace_fragment>
+      }` });
+  const winterM = new Mesh(new PlaneGeometry(.78, .0975), winter); winterM.position.set(0, .165, BD / 2 + .003); box.add(winterM);
 
   // cards (PVC, real card proportions)
   const cardG = plate(1.95, 1.23, .075, .012);
@@ -302,7 +314,11 @@ export function create(el, opt = {}) {
     lid.position.copy(tmp).lerp(L.lid[0], lg); lid.position.y += bob(2, .8); lid.quaternion.copy(box.quaternion).slerp(L.lid[1], lg);
     // light
     const gl = ease(t, .6, 1.4); glow.intensity = 17 * gl; pool.opacity = .95 * gl; lidGlow.opacity = .9 * gl;
-    msg.opacity = ease(t, 3.1, 4.0);
+    msg.forEach((m, i) => {
+      const s = 3.35 + i * .28, k = ease(t, s, s + 1.5);
+      m.position.set(0, lerp(.12, m.userData.y, k), lerp(.25, -BD / 2 + .06, k)); m.rotation.x = lerp(-.7, 0, k); m.material.opacity = ease(t, s, s + .8);
+    });
+    winter.uniforms.on.value = ease(t, 4.3, 5.5); winter.uniforms.p.value = ((clock + 1) % 7) / 2.2 * 1.6 - .3;
     // cards, one after another
     cards.forEach((c, i) => {
       const d = (2 - i) * .13, s = 1.02 + d; // front card leads

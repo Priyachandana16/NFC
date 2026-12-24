@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# fonts are fetched by scripts/get-fonts.mjs (licence: no redistribution from a public repo)
+/app/fonts/*.woff2

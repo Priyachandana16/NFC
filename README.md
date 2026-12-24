@@ -29,14 +29,18 @@ All in `lib/site.ts`:
 
 - `prices`: leave `null` to show "Price at launch"
 - `contact`: email or WhatsApp; the footer and privacy page show it once it is filled in
+- `story`: the "Our story" section stays hidden while this is `null`
+- `faq`: questions and answers, edit freely
 - the domain → `NEXT_PUBLIC_SITE_URL`
 
 Pack size ("Pack of 3") is in `app/page.tsx`.
 
 ## Fonts
 
-Clash Display and Satoshi (fontshare.com) go in `app/fonts/` and are loaded in `app/fonts.ts` with `next/font/local`.
-Until then the page uses the system font.
+Clash Display (Medium) and Satoshi (Regular, Medium) from fontshare.com, loaded in `app/fonts.ts` with `next/font/local`
+and served from our own site. `scripts/get-fonts.mjs` downloads them into `app/fonts/` before every `dev` and `build`
+(also on Vercel). They are not committed: the ITF Free Font License allows self-hosting but not sharing the files
+from a public repository.
 
 ## Where things are
 

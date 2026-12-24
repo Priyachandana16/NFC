@@ -31,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-IN" className={fontClasses}>
       <body>
+        <div id="top" />
         <a href="#main" className="skip">
           Skip to content
         </a>

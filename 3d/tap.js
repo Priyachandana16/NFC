@@ -24,7 +24,7 @@ function face(w, h, r) { // flat rounded plane with 0..1 uv
 export function createTap(el, opt = {}) {
   const css = getComputedStyle(document.documentElement), fam = v => css.getPropertyValue(v).trim() || 'sans-serif';
   setFonts(fam('--font-clash'), fam('--font-satoshi'));
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s'; el.appendChild(cv);
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;display:block;pointer-events:none;opacity:0;transition:opacity .5s'; el.appendChild(cv);
   const R = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
   R.toneMapping = NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = PCFSoftShadowMap; R.setClearColor(0, 0);
   const scene = new Scene(), cam = new PerspectiveCamera(24, 1, .5, 60);
@@ -37,6 +37,9 @@ export function createTap(el, opt = {}) {
   const sun = new DirectionalLight('#ffffff', 1.6); sun.position.set(-3, 5, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 16 }); scene.add(sun);
 
+  // read pictures one step sharper than the default when they are shown small
+  const crisp = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D( map, vMapUv, -.8 );'); }; return m; };
+
   // phone
   const phone = new Group(); scene.add(phone);
   const bev = .045, bodyG = new ExtrudeGeometry(rounded(PW, PH, .235), { depth: .16 - bev * 2, bevelEnabled: true, bevelSize: bev, bevelOffset: -bev, bevelThickness: bev, bevelSegments: 6, curveSegments: 20 }); bodyG.translate(0, 0, -(.16 - bev * 2) / 2);
@@ -45,12 +48,12 @@ export function createTap(el, opt = {}) {
   [[PW / 2 + .004, .62, .34], [-PW / 2 - .004, .78, .2], [-PW / 2 - .004, .46, .2]].forEach(([x, y, h]) => { const b = new Mesh(new BoxGeometry(.022, h, .05), metal); b.position.set(x, y, 0); phone.add(b); });
   const glass = new Mesh(face(PW - .035, PH - .035, .22), new MeshStandardMaterial({ color: '#04070f', roughness: .2 })); glass.position.z = .081; phone.add(glass);
   const DW = PW - .11, DH = DW * SH / SW, [sc, sg] = canvas(SW, SH), st = new CanvasTexture(sc); st.colorSpace = SRGBColorSpace; st.anisotropy = 8;
-  const display = new Mesh(face(DW, DH, .185), new MeshBasicMaterial({ map: st, toneMapped: false })); display.position.z = .0835; phone.add(display);
+  const display = new Mesh(face(DW, DH, .185), crisp(new MeshBasicMaterial({ map: st, toneMapped: false }))); display.position.z = .0835; phone.add(display);
   // reflections only, on top of the screen; also catches the shadow of the card
   const shine = new Mesh(face(PW - .035, PH - .035, .22), new MeshStandardMaterial({ color: '#000000', roughness: .16, transparent: true, opacity: .55, blending: AdditiveBlending, depthWrite: false })); shine.position.z = .085; phone.add(shine);
 
   // card
-  const cardM = new Mesh(plate(1.78, 1.123, .07, .014), [new MeshPhysicalMaterial({ map: tex(cardArt(), R), color: '#e8ecf2', roughness: .42, clearcoat: .4, clearcoatRoughness: .2 }), new MeshStandardMaterial({ color: '#0a45cc', roughness: .5 })]);
+  const cardM = new Mesh(plate(1.78, 1.123, .07, .014), [crisp(new MeshPhysicalMaterial({ map: tex(cardArt(), R), color: '#e8ecf2', roughness: .42, clearcoat: .4, clearcoatRoughness: .2 })), new MeshStandardMaterial({ color: '#0a45cc', roughness: .5 })]);
   cardM.castShadow = cardM.receiveShadow = true; scene.add(cardM);
 
   // soft shadow under everything and rings of light at the contact
@@ -74,8 +77,8 @@ export function createTap(el, opt = {}) {
   /* ---------- movement ---------- */
   const Q = (x, y, z) => new Quaternion().setFromEuler(new Euler(x, y, z, 'YXZ')), V = (x, y, z) => new Vector3(x, y, z);
   let L, W = 1, H = 1;
-  const wide = { need: [5.0, 4.3], phone: V(-.55, 0, 0), yaw: .34, rest: [V(1.42, -.62, .5), Q(-.1, -.38, -.13)], mid: V(1.5, 1.35, 1.5), hit: [V(-.22, 1.42, .42), Q(-.5, .1, -.06)] };
-  const tall = { need: [3.75, 3.7], phone: V(-.62, 0, 0), yaw: .3, rest: [V(.84, -.52, .1), Q(-.1, -.42, -.13)], mid: V(1.1, 1.0, 1.6), hit: [V(-.3, 1.42, .42), Q(-.5, .1, -.06)] };
+  const wide = { need: [5.0, 4.3], phone: V(-.55, 0, 0), yaw: .34, rest: [V(1.42, -.62, .5), Q(-.1, -.38, -.13)], mid: V(.75, 1.2, 1.3), hit: [V(-.22, 1.42, .42), Q(-.5, .1, -.06)] };
+  const tall = { need: [3.75, 3.7], phone: V(-.62, 0, 0), yaw: .3, rest: [V(.84, -.52, .1), Q(-.1, -.42, -.13)], mid: V(.2, .95, 1.1), hit: [V(-.3, 1.42, .42), Q(-.5, .1, -.06)] };
   const a = V(), b = V(), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   function curve(k, out) { a.copy(L.rest[0]).lerp(L.mid, k); b.copy(L.mid).lerp(L.hit[0], k); return out.copy(a).lerp(b, k); }
   let t = DUR, clock = 0;
@@ -92,10 +95,15 @@ export function createTap(el, opt = {}) {
     paint(t >= DUR ? 1 : clamp((t - HIT) / .8));
   }
 
-  let scale = Math.min(devicePixelRatio || 1, 2);
+  // Drawn with more detail than the screen shows, so small text stays crisp. Never below the screen's own sharpness.
+  const full = () => Math.min(2, Math.max(1.5, devicePixelRatio || 1)), least = () => Math.min(2, Math.max(1, devicePixelRatio || 1));
+  let scale = full();
   function size() {
-    W = el.clientWidth || 1; H = el.clientHeight || 1; R.setPixelRatio(scale); R.setSize(W, H, false); L = W / H > 1.05 ? wide : tall;
-    cam.aspect = W / H; const d = Math.max(L.need[1] / 2, L.need[0] / 2 / cam.aspect) / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, .12, d); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    W = el.clientWidth || 1; H = el.clientHeight || 1; L = W / H > 1.05 ? wide : tall;
+    // The canvas is larger than its box, so the card is never cut off while it moves. Sizes in the scene stay the same.
+    const px = L === wide ? 1.24 : 1, py = 1.44, cw = Math.round(W * px), ch = Math.round(H * py);
+    Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: (W - cw) / 2 + 'px', top: (H - ch) / 2 + 'px' }); R.setPixelRatio(scale); R.setSize(cw, ch, false);
+    const f = Math.tan(12 * Math.PI / 180), d = Math.max(L.need[1] / 2, L.need[0] / 2 / (W / H)) / f; cam.aspect = cw / ch; cam.fov = Math.atan(f * py) * 360 / Math.PI; cam.position.set(0, .12, d); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
   }
   const draw = () => R.render(scene, cam);
   const still = opt.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,7 +113,7 @@ export function createTap(el, opt = {}) {
     const real = last ? now - last : 16.7; last = now; api.frames.push(real); if (api.frames.length > 900) api.frames.shift();
     const dt = Math.min(real, 34) / 1000; clock += dt; t = Math.min(DUR, t + dt);
     if (real > 24 && real < 200) slow++; else slow = Math.max(0, slow - .5);
-    if (slow > 14 && scale > 1) { scale = Math.max(1, scale - .5); slow = 0; size(); }
+    if (slow > 14 && scale > least()) { scale = Math.max(least(), scale - .5); slow = 0; size(); }
     const k = 1 - Math.exp(-dt * 4); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k;
     pose(); draw();
   }

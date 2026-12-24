@@ -358,7 +358,7 @@ export function create(el, opt = {}) {
     const real = last ? now - last : 16.7; last = now; api.frames.push(real); if (api.frames.length > 900) api.frames.shift();
     const dt = Math.min(real, 34) / 1000; t += dt; clock += dt; // a busy phone slows slightly, it never skips
     if (real > 24 && real < 200) slow++; else slow = Math.max(0, slow - .5);
-    if (slow > 14 && scale > 1) { scale = Math.max(1, scale - .5); slow = 0; size(); }
+    if (slow > 14 && scale > Math.min(devicePixelRatio || 1, 1.5)) { scale = Math.max(Math.min(devicePixelRatio || 1, 1.5), scale - .5); slow = 0; size(); }
     const k = 1 - Math.exp(-dt * 4); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k;
     pose(t, clock); draw();
     if (!done && t >= END) { done = true; el.dispatchEvent(new CustomEvent('intro:done', { bubbles: true })); }

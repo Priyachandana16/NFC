@@ -5,6 +5,7 @@ import Icon, { type IconName } from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import TapDemo from "@/components/TapDemo";
 import Tilt from "@/components/Tilt";
+import { introVersion } from "@/lib/intro-version";
 import { site, type Product } from "@/lib/site";
 import card from "@/public/products/nfc-card.webp";
 import stickers from "@/public/products/nfc-stickers.webp";
@@ -60,7 +61,7 @@ export default function Home() {
           </svg>
         </a>
       </section>
-      <Script src="/intro.js" strategy="afterInteractive" />
+      <Script src={`/intro.js?v=${introVersion}`} strategy="afterInteractive" />
 
       <section id="products" className="products" aria-labelledby="products-title">
         <h2 id="products-title" className="h2 products-title">

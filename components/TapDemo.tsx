@@ -39,8 +39,11 @@ export default function TapDemo() {
     const el = stage.current;
     if (!el) return;
     let near = false;
+    let late: ReturnType<typeof setTimeout> | undefined;
     const start = () => {
       if (!near || tap.current || !window.NFCTap) return;
+      clearTimeout(late);
+      el.classList.remove("no3d");
       try {
         tap.current = window.NFCTap(el, { start: "contact" });
       } catch {
@@ -51,6 +54,8 @@ export default function TapDemo() {
       ([e]) => {
         if (!e.isIntersecting) return;
         near = true;
+        // If the 3D file does not arrive, show a picture instead of an empty space.
+        late = setTimeout(() => el.classList.add("no3d"), 6000);
         start();
         nearby.disconnect();
       },
@@ -61,6 +66,7 @@ export default function TapDemo() {
     onScreen.observe(el);
     window.addEventListener("nfc3d:ready", start);
     return () => {
+      clearTimeout(late);
       nearby.disconnect();
       onScreen.disconnect();
       window.removeEventListener("nfc3d:ready", start);

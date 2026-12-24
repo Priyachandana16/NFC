@@ -3,6 +3,7 @@ import Script from "next/script";
 import JoinButton from "@/components/JoinButton";
 import Icon, { type IconName } from "@/components/Icon";
 import Reveal from "@/components/Reveal";
+import TapDemo from "@/components/TapDemo";
 import Tilt from "@/components/Tilt";
 import { site, type Product } from "@/lib/site";
 import card from "@/public/products/nfc-card.webp";
@@ -40,17 +41,8 @@ const steps = [
   { title: "Done", line: "It opens on the screen." },
 ];
 
-const opens: { label: string; icon: IconName }[] = [
-  { label: "Contact", icon: "user" },
-  { label: "WhatsApp", icon: "chat" },
-  { label: "Instagram", icon: "instagram" },
-  { label: "Google reviews", icon: "star" },
-  { label: "Menu", icon: "menu" },
-  { label: "Playlist", icon: "music" },
-];
-
 const inside: { label: string; icon: IconName }[] = [
-  { label: "No app to tap", icon: "phone-tap" },
+  { label: "No app needed", icon: "phone-tap" },
   { label: "No battery", icon: "battery" },
   { label: "No charging", icon: "plug" },
 ];
@@ -116,16 +108,9 @@ export default function Home() {
       </section>
 
       <section className="section section-soft" aria-labelledby="opens-title">
-        <div className="wrap" data-reveal>
+        <div className="wrap wrap-wide" data-reveal>
           <h2 id="opens-title" className="h2 section-title">What will yours open?</h2>
-          <ul className="tiles">
-            {opens.map((t) => (
-              <li key={t.label} className="tile">
-                <Icon name={t.icon} size={26} />
-                <span>{t.label}</span>
-              </li>
-            ))}
-          </ul>
+          <TapDemo />
         </div>
       </section>
 

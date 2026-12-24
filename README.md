@@ -12,15 +12,16 @@ npm run dev
 
 ## Supabase (wishlist)
 
-1. Create a project in the **Mumbai (ap-south-1)** region.
+0. Already done: the project `nfc-co` (Mumbai) exists in the owner's Supabase account, with the table. Ask the owner for access.
+1. For a new one, create a project in the **Mumbai (ap-south-1)** region.
 2. SQL Editor → New query → paste `supabase-wishlist.sql` → Run.
-3. Project Settings → API Keys: copy the project URL and a **secret** key into `.env.local` and the hosting settings as
-   `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Never give them a `NEXT_PUBLIC_` name.
+3. Project Settings → API Keys: copy the project URL and the **publishable** key into `.env.local` and the hosting settings as
+   `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Never give them a `NEXT_PUBLIC_` name.
 4. To download the list: Table Editor → `wishlist` → Export → CSV.
 
 ## Deploy (e.g. Vercel)
 
-Import the folder, add `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` (the final domain) in the
+Import the folder, add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL` (the final domain) in the
 project's environment variables, and deploy. Vercel serves gzip/brotli by default.
 
 ## Things the owner still has to decide
@@ -51,4 +52,5 @@ from a public repository.
 | `app/api/wishlist/route.ts` | server route: checks, rate limit, bot trap, saves to Supabase |
 | `lib/validate.ts` | form checks, shared by the browser and the server |
 | `app/privacy/page.tsx` | privacy policy |
-| `public/intro.js` | the 3D opening, copied from `4-intro-3d` |
+| `3d/` | source of the 3D opening and the card-taps-phone scene (three.js). After a change run `npm run build:3d` |
+| `public/intro.js` | built from `3d/`, do not edit by hand |

@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     "public/intro.js",
+    "3d/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

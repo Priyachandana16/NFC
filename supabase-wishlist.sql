@@ -12,7 +12,10 @@ create table public.wishlist (
 -- one entry per email, capital letters ignored
 create unique index wishlist_email_unique on public.wishlist (lower(email));
 
--- lock the list: visitors get no access at all, only our server can use it
+-- the website may only ADD an entry. Nobody can read, change or delete the list with the website's key.
 alter table public.wishlist enable row level security;
 revoke all on public.wishlist from anon, authenticated;
-grant select, insert on public.wishlist to service_role;
+grant insert (name, email, phone, country, product) on public.wishlist to anon;
+create policy "website can add to the wishlist" on public.wishlist
+  for insert to anon
+  with check (product in ('card', 'stickers', 'both') and email = lower(email));

@@ -3,7 +3,8 @@ import { validate } from "@/lib/validate";
 
 // Server only. These names must never start with NEXT_PUBLIC_.
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+// This key can only ADD to the wishlist (see supabase-wishlist.sql). It can never read, change or delete it.
+const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 // Simple limit on repeated tries: 5 per 10 minutes per visitor.
 // It lives in server memory, so on serverless hosting it is per instance: a speed bump, not a wall.
@@ -70,12 +71,12 @@ export async function POST(request: Request) {
   });
   if (!ok) return json({ error: "Please check the highlighted fields.", errors }, 422);
 
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    console.error("Wishlist: SUPABASE_URL or SUPABASE_SECRET_KEY is missing.");
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    console.error("Wishlist: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing.");
     return json({ error: "Something went wrong on our side. Please try again later." }, 500);
   }
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { error } = await supabase.from("wishlist").insert(data);

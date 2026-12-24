@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "predev": "node scripts/get-fonts.mjs",
-    "prebuild": "node scripts/get-fonts.mjs"
+    "prebuild": "node scripts/get-fonts.mjs",
+    "build:3d": "esbuild 3d/main.js --bundle --minify --format=iife --target=es2020 --outfile=public/intro.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
@@ -20,8 +21,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "three": "^0.171.0",
     "typescript": "^5"
   }
 }

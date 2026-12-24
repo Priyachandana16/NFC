@@ -43,7 +43,7 @@ button { font: inherit; }
 }
 .skip:focus { top: 12px; }
 
-.h2, .h3 { font-family: var(--font-head); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+.h2, .h3 { font-family: var(--font-head); font-weight: 500; letter-spacing: -0.01em; word-spacing: 0.1em; margin: 0; }
 .h2 { font-size: clamp(24px, 5.4vw, 34px); line-height: 1.15; text-wrap: balance; }
 .h3 { font-size: 22px; line-height: 1.2; }
 
@@ -202,16 +202,33 @@ button { font: inherit; }
 }
 .step p { margin: 6px 0 0; color: var(--muted); }
 
-/* what it opens */
-.tiles { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 720px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-.tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  min-height: 112px; padding: 20px 12px;
-  background: var(--white); border: 1px solid var(--line); border-radius: 20px;
-  color: var(--blue); font-size: 15px; font-weight: 500;
+/* what it opens: pick a tile, the 3D card taps the phone (3d/tap.js) */
+.wrap-wide { max-width: 1120px; }
+.demo { display: grid; gap: 20px; align-items: center; }
+.demo-stage {
+  position: relative; width: calc(100% + 40px); margin: -12px -20px 0; height: clamp(380px, 112vw, 480px);
+  background: radial-gradient(ellipse 50% 46% at 50% 50%, rgba(18, 98, 232, 0.16), rgba(18, 98, 232, 0) 72%);
 }
-.tile span { color: var(--navy); }
+.demo-stage.no3d { background: url(/products/nfc-card.webp) center / min(70%, 320px) no-repeat; }
+.demo-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 84px; padding: 12px 4px; cursor: pointer;
+  background: var(--white); border: 1px solid var(--line); border-radius: 18px;
+  color: var(--blue); font-size: 12.5px; font-weight: 500; line-height: 1.2;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+.tile span { color: var(--navy); transition: color 0.25s ease; }
+.tile:active { transform: scale(0.97); }
+@media (hover: hover) { .tile:hover { border-color: var(--blue); } }
+.tile[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 14px 28px -16px rgba(18, 98, 232, 0.8); }
+.tile[aria-pressed="true"] span { color: #fff; }
+@media (min-width: 860px) {
+  .demo { grid-template-columns: 1.25fr 1fr; gap: 24px; }
+  .demo-stage { width: 100%; margin: 0; height: 580px; }
+  .demo-tiles { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .tile { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 76px; padding: 0 22px; font-size: 16px; }
+}
 
 /* what's inside */
 .points { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 14px; max-width: 760px; }

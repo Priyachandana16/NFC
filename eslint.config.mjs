@@ -5,8 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Plain <a> between pages on purpose: the 3D opening starts once per full page load.
+  { rules: { "@next/next/no-html-link-for-pages": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    "public/intro.js",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

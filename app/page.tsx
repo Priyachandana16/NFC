@@ -1,69 +1,81 @@
 import Image from "next/image";
-import styles from "./page.module.css";
+import Script from "next/script";
+import JoinButton from "@/components/JoinButton";
+import Tilt from "@/components/Tilt";
+import { site, type Product } from "@/lib/site";
+import card from "@/public/products/nfc-card.webp";
+import stickers from "@/public/products/nfc-stickers.webp";
+
+const products: {
+  id: Exclude<Product, "both">;
+  name: string;
+  line: string;
+  small: string;
+  image: typeof card;
+  alt: string;
+}[] = [
+  {
+    id: "card",
+    name: "NFC Card",
+    line: "Share everything in one tap.",
+    small: "PVC card",
+    image: card,
+    alt: "Two blue NFC Co. cards",
+  },
+  {
+    id: "stickers",
+    name: "NFC Stickers",
+    line: "Stick anywhere. Tap to open.",
+    small: "Pack of 3",
+    image: stickers,
+    alt: "Three round white NFC Co. stickers with a blue ring, in front of their pack",
+  },
+];
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main id="main">
+      <h1 className="sr-only">NFC Co. NFC cards and stickers</h1>
+
+      <section className="opening" aria-label="Opening">
+        <div id="intro" role="img" aria-label="A blue NFC Co. box opens and shows NFC cards and stickers." />
+        <a href="#products" className="scroll-down" aria-label="See the products">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M6 13l6 6 6-6" />
+          </svg>
+        </a>
+      </section>
+      <Script src="/intro.js" strategy="afterInteractive" />
+
+      <section id="products" className="products" aria-labelledby="products-title">
+        <h2 id="products-title" className="h2 products-title">
+          Technology should feel this simple.
+        </h2>
+        <ul className="product-grid">
+          {products.map((p) => (
+            <li key={p.id} className="product">
+              <Tilt mask={p.image.src}>
+                <Image
+                  src={p.image}
+                  alt={p.alt}
+                  sizes="(max-width: 760px) 78vw, 380px"
+                  className="product-img"
+                  placeholder="empty"
+                />
+              </Tilt>
+              <h3 className="h3">{p.name}</h3>
+              <p className="product-line">{p.line}</p>
+              <p className="product-meta">
+                <span>{p.small}</span>
+                <span aria-hidden="true">·</span>
+                <span className="price">{site.prices[p.id] ?? "Price at launch"}</span>
+              </p>
+              <JoinButton product={p.id} />
+            </li>
+          ))}
+        </ul>
+        <p className="launch-note">Launching 1 January 2027</p>
+      </section>
+    </main>
   );
 }
